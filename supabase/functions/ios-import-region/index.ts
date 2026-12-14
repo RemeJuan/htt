@@ -292,7 +292,8 @@ async function runImport(
     }
   } catch (error) {
     summary.status = "error";
-    summary.error = error instanceof Error ? error.message : String(error);
+    console.error("iOS regional import failed", error);
+    summary.error = "Regional import failed";
   }
 
   summary.finished = new Date().toISOString();
@@ -401,6 +402,7 @@ Deno.serve(async (req: Request) => {
         headers: { "Content-Type": "application/json" },
       });
     } catch (error) {
+      console.error("iOS regional import dry run failed", error);
       const summary: ImportSummary = {
         country,
         requestedLimit: limit,
@@ -412,7 +414,7 @@ Deno.serve(async (req: Request) => {
         started,
         finished: new Date().toISOString(),
         status: "error",
-        error: error instanceof Error ? error.message : String(error),
+        error: "Regional import dry run failed",
       };
 
       return new Response(JSON.stringify({ dryRun: true, summary }), {
